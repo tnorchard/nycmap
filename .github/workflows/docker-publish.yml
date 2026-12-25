@@ -45,6 +45,18 @@ jobs:
           cache-to: type=gha,mode=min
           build-args: |
             NEXT_PUBLIC_BASE_URL=https://nycmap.lol
+      - name: Deploy to Vultr VPS
+        env:
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          VPS_HOST_KEY: ${{ secrets.VPS_HOST_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_HOST_KEY" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts root@144.202.80.100 deploy
+          rm -f ~/.ssh/deploy_key
       - continue-on-error: true
         uses: actions/delete-package-versions@v5
         with:
